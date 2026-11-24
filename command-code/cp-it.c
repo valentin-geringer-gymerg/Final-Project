@@ -41,7 +41,7 @@ error_message cp_it(char* options[], int opc, char* flags[], int flc, char* path
 
     int verbose = 0;
 
-    // Loop though the flagfs and set variables accordingly
+    // Loop though the flags and set variables accordingly
     for (int i = 0; i < flc; i++)
     {
         if (!strcmp("-v", flags[i]))
