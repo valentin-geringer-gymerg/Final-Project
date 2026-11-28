@@ -7,6 +7,8 @@
 error_message find_name(char* options[], int opc, char* flags[], int flc, char* path)
 {
     error_message result;
+    
+    // Make sure the amount of given options is correct
 
     if (opc < 1)
     {
@@ -14,6 +16,8 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
         result.message = "find-name: Too few options given";
         return result;
     }
+    
+    // Adjust variables according to flags
 
     int case_sense = 1;
     int sub = 0;
@@ -37,15 +41,21 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
         }
     }
 
+    // Get the directory that should be opened
     char* directory = (opc >= 2) ? options[1] : "./";
-    DIR *dir = opendir("jhghjgjkkghghjki");
+
+    // Open directory and make sure it succeeded
+    DIR *dir = opendir(directory);
     if (dir == NULL)
     {
         result.error = 12;
         result.message = "find-name: Error 12: Could not open directory";
         return result;
     }
+
     struct dirent *ent = readdir(dir);
+
+    // Loop trough the directories entries
     while (ent != NULL)
     {
         int is_equal = 0;
@@ -55,11 +65,12 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
                 switch (sub)
                 {
                 case 0:
+                    // If capitalization should be ignored
                     is_equal = !(strcasecmp(options[0], ent->d_name));
                     break;
                 
                 default:
-                    //printf("%p\n", strcasestr(options[0], ent-> d_name));
+                    // If capitalization should be ignored and the string should be a substring
                     is_equal = (strcasestr(ent-> d_name, options[0]) != NULL);
                     break;
                 }
@@ -68,16 +79,19 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
                 switch (sub)
                 {
                 case 0:
+                    // If string should match exactly
                     is_equal = !(strcmp(options[0], ent->d_name));
                     break;
                 
                 default:
-                    //printf("%p\n", strcasestr(options[0], ent-> d_name));
+                    // if string should be a substring
                     is_equal = (strstr(ent->d_name, options[0]) != NULL);
                     break;
                 }
                 break;
         }
+
+        // print the object if it matches the criteria
         if (is_equal){
             char* text_to_print;
             if (absolute_path){
