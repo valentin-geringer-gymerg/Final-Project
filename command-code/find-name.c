@@ -133,14 +133,16 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
                     char* first_cat = concat(path, "/");
                     text_to_print = concat(first_cat , ent->d_name);
                     free(first_cat);
+                    printf("%s\n", text_to_print);
                 }
                 else 
                 {
                     char* first_cat = concat(directory, "/");
                     text_to_print = concat(first_cat , ent->d_name);
                     free(first_cat);
+                    printf("%s\n", &text_to_print[2]);
                 }
-                printf("%s\n", text_to_print);
+                
                 free(text_to_print);
             }
             ent = readdir(dir);
