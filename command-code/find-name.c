@@ -114,7 +114,8 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
                     }
                     break;
             }
-
+            
+            // If recursive go into the subfolders
             if (recursive && (strcmp(".", ent->d_name) && strcmp("..", ent->d_name)))
             {   
                 char* new_dir = concat(directory, ent->d_name);
