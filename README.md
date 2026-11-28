@@ -65,3 +65,9 @@ cp-it.c :
 First makes sure that the input by the user is correct (The amount of options and files to be copied to be specific) and then adjust the variables according to the flags. It then gets the position of the file extension's dot and the part where the number start if findable in the given name. It then splits the file name into a prefix, number and suffix, copies the original file's data into the according file and increases the number. After this it checks whether some of the files that would be a result of running the command already exists and ask the user if they should be replaced or not. It then copies the data into each file that should be copied. The code then copies the data into each file respectively.
 
 The code also utilizes two functions. get_dot_position on the one hand which gets the position of the dot in the file extension and get_num_start which gets the position where the number starts
+
+find-name.c :
+
+First makes sure that the users input is correct, then adjust the variables according to the flags and searches through the fitting files.
+
+This code utilizes one fuction (search_dir). This function opens a directory and reacts fitingly in case of failure, then goes through this directory's contents and checks whether it fits the criteria given by the flags and the text to search for. It then tries to use each element as a subfolder through recursion, regardless of whether the element fits the criteria or not. If the element does fit the criteria, the element's path (or absolute path depending on the flags) get printed.
