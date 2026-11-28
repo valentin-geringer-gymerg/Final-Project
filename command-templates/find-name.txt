@@ -11,4 +11,5 @@ Flags:
 -a: Display the files' absolute path
 -c: Make search case-insensitive
 -h: Show information and template
+-r: Search through subfolders
 -s: Search for files that have the specified name in their name as a substring instead

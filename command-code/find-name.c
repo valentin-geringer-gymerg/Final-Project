@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void search_dir(DIR* dir, char* search, int case_sense, int sub, int absolute_path, char* path);
+error_message search_dir(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive);
 
 error_message find_name(char* options[], int opc, char* flags[], int flc, char* path)
 {
@@ -24,6 +24,7 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
     int case_sense = 1;
     int sub = 0;
     int absolute_path = 0;
+    int recursive = 0;
 
     for (int i = 0; i < flc; i++)
     {
@@ -41,31 +42,40 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
         {
             absolute_path = 1;
         }
+
+        if (!strcmp("-r", flags[i]))
+        {
+            recursive = 1;
+        }
     }
 
     // Get the directory that should be opened
     char* directory = (opc >= 2) ? options[1] : "./";
 
-    // Open directory and make sure it succeeded
-    DIR *dir = opendir(directory);
-    if (dir == NULL)
-    {
-        result.error = 12;
-        result.message = "find-name: Error 12: Could not open directory";
-        return result;
-    }
+    result = search_dir(directory, options[0], case_sense, sub, absolute_path, path, 1, recursive);
 
-    search_dir(dir, options[0], case_sense, sub, absolute_path, path);
-
-    closedir(dir);
-
-    result.error = 0;
-    result.message = "";
     return result;
 }
 
 
-void search_dir(DIR* dir, char* search, int case_sense, int sub, int absolute_path, char* path){
+error_message search_dir(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive){
+
+    error_message result;
+
+    // Open directory and make sure it succeeded
+    DIR *dir = opendir(directory);
+    if (dir == NULL)
+    {
+        if (!first_it)
+        {
+            result.error = 0;
+            result.message = "";
+            return result;
+        }
+        result.error = 12;
+        result.message = "find-name: Error 12: Could not open directory";
+        return result;
+    }
 
     struct dirent *ent = readdir(dir);
 
@@ -105,6 +115,18 @@ void search_dir(DIR* dir, char* search, int case_sense, int sub, int absolute_pa
                     break;
             }
 
+            if (recursive)
+            {   char* first_cat = concat(directory, "/");
+                char* new_dir = concat(first_cat, ent->d_name);
+                free(first_cat);
+                char* second_cat = concat(path, "/");
+                char* new_path = concat(second_cat, ent->d_name);
+                free(second_cat);
+                search_dir(new_dir, search, case_sense, sub, absolute_path, new_path, 0, recursive);
+                free(new_path);
+                free(new_dir);
+            }
+
             // print the object if it matches the criteria
             if (is_equal){
                 char* text_to_print;
@@ -125,4 +147,10 @@ void search_dir(DIR* dir, char* search, int case_sense, int sub, int absolute_pa
             }
             ent = readdir(dir);
         }
+
+        closedir(dir);
+
+        result.error = 0;
+        result.message = "";
+        return result;
     }
