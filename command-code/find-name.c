@@ -115,10 +115,9 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
                     break;
             }
 
-            if (recursive)
-            {   char* first_cat = concat(directory, "/");
-                char* new_dir = concat(first_cat, ent->d_name);
-                free(first_cat);
+            if (recursive && (strcmp(".", ent->d_name) && strcmp("..", ent->d_name)))
+            {   
+                char* new_dir = concat(directory, ent->d_name);
                 char* second_cat = concat(path, "/");
                 char* new_path = concat(second_cat, ent->d_name);
                 free(second_cat);
@@ -137,13 +136,12 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
                 }
                 else 
                 {
-                text_to_print = ent->d_name;
+                    char* first_cat = concat(directory, "/");
+                    text_to_print = concat(first_cat , ent->d_name);
+                    free(first_cat);
                 }
                 printf("%s\n", text_to_print);
-                if (absolute_path)
-                {
-                    free(text_to_print);
-                }
+                free(text_to_print);
             }
             ent = readdir(dir);
         }
