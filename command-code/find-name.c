@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+void search_dir(DIR* dir, char* search, int case_sense, int sub, int absolute_path, char* path);
+
 error_message find_name(char* options[], int opc, char* flags[], int flc, char* path)
 {
     error_message result;
@@ -53,64 +55,7 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
         return result;
     }
 
-    struct dirent *ent = readdir(dir);
-
-    // Loop trough the directories entries
-    while (ent != NULL)
-    {
-        int is_equal = 0;
-        switch (case_sense)
-        {
-            case 0:
-                switch (sub)
-                {
-                case 0:
-                    // If capitalization should be ignored
-                    is_equal = !(strcasecmp(options[0], ent->d_name));
-                    break;
-                
-                default:
-                    // If capitalization should be ignored and the string should be a substring
-                    is_equal = (strcasestr(ent-> d_name, options[0]) != NULL);
-                    break;
-                }
-                break;
-            default:
-                switch (sub)
-                {
-                case 0:
-                    // If string should match exactly
-                    is_equal = !(strcmp(options[0], ent->d_name));
-                    break;
-                
-                default:
-                    // if string should be a substring
-                    is_equal = (strstr(ent->d_name, options[0]) != NULL);
-                    break;
-                }
-                break;
-        }
-
-        // print the object if it matches the criteria
-        if (is_equal){
-            char* text_to_print;
-            if (absolute_path){
-                char* first_cat = concat(path, "/");
-                text_to_print = concat(first_cat , ent->d_name);
-                free(first_cat);
-            }
-            else 
-            {
-            text_to_print = ent->d_name;
-            }
-            printf("%s\n", text_to_print);
-            if (absolute_path)
-            {
-                free(text_to_print);
-            }
-        }
-        ent = readdir(dir);
-    }
+    search_dir(dir, options[0], case_sense, sub, absolute_path, path);
 
     closedir(dir);
 
@@ -118,3 +63,66 @@ error_message find_name(char* options[], int opc, char* flags[], int flc, char* 
     result.message = "";
     return result;
 }
+
+
+void search_dir(DIR* dir, char* search, int case_sense, int sub, int absolute_path, char* path){
+
+    struct dirent *ent = readdir(dir);
+
+        // Loop trough the directories entries
+        while (ent != NULL)
+        {
+            int is_equal = 0;
+            switch (case_sense)
+            {
+                case 0:
+                    switch (sub)
+                    {
+                    case 0:
+                        // If capitalization should be ignored
+                        is_equal = !(strcasecmp(search, ent->d_name));
+                        break;
+                
+                    default:
+                        // If capitalization should be ignored and the string should be a substring
+                        is_equal = (strcasestr(ent-> d_name, search) != NULL);
+                        break;
+                    }
+                    break;
+                default:
+                    switch (sub)
+                    {
+                    case 0:
+                        // If string should match exactly
+                        is_equal = !(strcmp(search, ent->d_name));
+                        break;
+                
+                    default:
+                        // if string should be a substring
+                        is_equal = (strstr(ent->d_name, search) != NULL);
+                        break;
+                    }
+                    break;
+            }
+
+            // print the object if it matches the criteria
+            if (is_equal){
+                char* text_to_print;
+                if (absolute_path){
+                    char* first_cat = concat(path, "/");
+                    text_to_print = concat(first_cat , ent->d_name);
+                    free(first_cat);
+                }
+                else 
+                {
+                text_to_print = ent->d_name;
+                }
+                printf("%s\n", text_to_print);
+                if (absolute_path)
+                {
+                    free(text_to_print);
+                }
+            }
+            ent = readdir(dir);
+        }
+    }
