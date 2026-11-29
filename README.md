@@ -1,5 +1,5 @@
 # File utils
-#### Video Demo:  <URL HERE>
+#### Video Demo:  https://youtu.be/Z_Y7XnYHoak
 #### Description:
 
 In general, the format for all commands is `file-utils [command] [options] [flags]`.\
