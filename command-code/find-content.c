@@ -147,6 +147,36 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
 int check_file(char* file_path, char* search, int case_sense, int sub)
     {
         int is_equal = 0;
+
+        int data_size = 10;
+
+        char test_string[data_size + 1];
+        char string_one[data_size + 1];
+        char string_two[data_size + 1];
+
+        FILE* file = fopen("test.txt", "r");
+
+        while (fread(&test_string, sizeof(char), data_size, file) != 0)
+        {
+            test_string[data_size] = '\0';
+            
+            for (int i = 0; i < (data_size + 1); i++)
+            {
+                string_two[i] = test_string[i];
+            }
+
+            char* temp_string = concat(string_one, string_two);
+
+            printf("%s\n", temp_string);
+
+            free(temp_string);
+
+            for (int i = 0; i < (data_size + 1); i++)
+            {
+                string_one[i] = test_string[i];
+            }
+        }
+
             switch (case_sense)
             {
                 case 0:
