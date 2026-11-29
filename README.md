@@ -45,13 +45,13 @@ New commands can be easily added by adding them to the command list at the top a
 
 Up next is `helpers.c` which adds helper functions for the commands but is not a command per se. The programm also has a file called `helpers.h` that is responsible for the helper functions header and the header commands' respective functions. There are a total of 7 helper functions whose functionality is as follows:
 
-`concat` - Concatenates two string in a way that is easier than always having to use strcat
-`clear_stdin` - Clears stdin
-`get_digits` - gets the amount of digits a given number has
-`itoa` - converts an int to a string
-`print` - prints the given text, adding a line break afterwards automatically
-`tenToThe` - returns ten to the power of the given number
-`todigit` - convert a digit into a char
+`concat` - Concatenates two string in a way that is easier than always having to use strcat\
+`clear_stdin` - Clears stdin\
+`get_digits` - gets the amount of digits a given number has\
+`itoa` - converts an int to a string\
+`print` - prints the given text, adding a line break afterwards automatically\
+`tenToThe` - returns ten to the power of the given number\
+`todigit` - convert a digit into a char\
 
 The currently available commands are defined in the following files:
 
