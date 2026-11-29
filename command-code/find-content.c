@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+int check_file(char* file_path, char* search, int case_sense, int sub);
 error_message search_dir(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive);
 
 error_message find_content(char* options[], int opc, char* flags[], int flc, char* path)
@@ -95,39 +96,12 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
 
         // Loop trough the directories entries
         while (ent != NULL)
-        {
-            int is_equal = 0;
-            switch (case_sense)
-            {
-                case 0:
-                    switch (sub)
-                    {
-                    case 0:
-                        // If capitalization should be ignored
-                        is_equal = !(strcasecmp(search, ent->d_name));
-                        break;
-                
-                    default:
-                        // If capitalization should be ignored and the string should be a substring
-                        is_equal = (strcasestr(ent-> d_name, search) != NULL);
-                        break;
-                    }
-                    break;
-                default:
-                    switch (sub)
-                    {
-                    case 0:
-                        // If string should match exactly
-                        is_equal = !(strcmp(search, ent->d_name));
-                        break;
-                
-                    default:
-                        // if string should be a substring
-                        is_equal = (strstr(ent->d_name, search) != NULL);
-                        break;
-                    }
-                    break;
-            }
+        {   
+            char* first_cat = concat(directory, "/");
+            char* entry_location = concat(first_cat, ent->d_name);
+            free(first_cat);
+            int is_equal = check_file(entry_location, search, case_sense, sub);
+            free(entry_location);
             
             // If recursive go into the subfolders
             if (recursive && (strcmp(".", ent->d_name) && strcmp("..", ent->d_name)))
@@ -168,4 +142,42 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
         result.error = 0;
         result.message = "";
         return result;
+    }
+
+int check_file(char* file_path, char* search, int case_sense, int sub)
+    {
+        int is_equal = 0;
+            switch (case_sense)
+            {
+                case 0:
+                    switch (sub)
+                    {
+                    case 0:
+                        // If capitalization should be ignored
+                        is_equal = !(strcasecmp(search, ent->d_name));
+                        break;
+                
+                    default:
+                        // If capitalization should be ignored and the string should be a substring
+                        is_equal = (strcasestr(ent-> d_name, search) != NULL);
+                        break;
+                    }
+                    break;
+                default:
+                    switch (sub)
+                    {
+                    case 0:
+                        // If string should match exactly
+                        is_equal = !(strcmp(search, ent->d_name));
+                        break;
+                
+                    default:
+                        // if string should be a substring
+                        is_equal = (strstr(ent->d_name, search) != NULL);
+                        break;
+                    }
+                    break;
+            }
+
+        return is_equal;
     }
