@@ -51,7 +51,7 @@ Up next is `helpers.c` which adds helper functions for the commands but is not a
 `itoa` - converts an int to a string\
 `print` - prints the given text, adding a line break afterwards automatically\
 `tenToThe` - returns ten to the power of the given number\
-`todigit` - convert a digit into a char\
+`todigit` - convert a digit into a char
 
 The currently available commands are defined in the following files:
 
