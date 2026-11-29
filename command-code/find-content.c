@@ -5,7 +5,7 @@
 #include <string.h>
 
 int check_file(char* file_path, char* search, int case_sense, int sub);
-error_message search_dir(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive);
+error_message search_dir_content(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive);
 
 error_message find_content(char* options[], int opc, char* flags[], int flc, char* path)
 {
@@ -38,7 +38,7 @@ error_message find_content(char* options[], int opc, char* flags[], int flc, cha
     // Adjust variables according to flags
 
     int case_sense = 1;
-    int sub = 0;
+    int sub = 1;
     int absolute_path = 0;
     int recursive = 0;
 
@@ -68,12 +68,12 @@ error_message find_content(char* options[], int opc, char* flags[], int flc, cha
     // Get the directory that should be opened
     char* directory = (opc >= 2) ? options[1] : "./";
 
-    result = search_dir(directory, options[0], case_sense, sub, absolute_path, path, 1, recursive);
+    result = search_dir_content(directory, options[0], case_sense, sub, absolute_path, path, 1, recursive);
 
     return result;
 }
 
-error_message search_dir(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive){
+error_message search_dir_content(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive){
 
     error_message result;
 
@@ -110,7 +110,7 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
                 char* second_cat = concat(path, "/");
                 char* new_path = concat(second_cat, ent->d_name);
                 free(second_cat);
-                search_dir(new_dir, search, case_sense, sub, absolute_path, new_path, 0, recursive);
+                search_dir_content(new_dir, search, case_sense, sub, absolute_path, new_path, 0, recursive);
                 free(new_path);
                 free(new_dir);
             }
@@ -129,7 +129,7 @@ error_message search_dir(char* directory, char* search, int case_sense, int sub,
                     char* first_cat = concat(directory, "/");
                     text_to_print = concat(first_cat , ent->d_name);
                     free(first_cat);
-                    printf("%s\n", &text_to_print[2]);
+                    printf("%s\n", text_to_print);
                 }
                 
                 free(text_to_print);
@@ -154,7 +154,13 @@ int check_file(char* file_path, char* search, int case_sense, int sub)
         char string_one[data_size + 1];
         char string_two[data_size + 1];
 
-        FILE* file = fopen("test.txt", "r");
+        FILE* file = fopen(file_path, "r");
+
+        if (file == NULL)
+        {
+            print("Could not open file");
+            return 0;
+        }
 
         while (fread(&test_string, sizeof(char), data_size, file) != 0)
         {
@@ -180,6 +186,11 @@ int check_file(char* file_path, char* search, int case_sense, int sub)
                     default:
                         // If capitalization should be ignored and the string should be a substring
                         is_equal = (strcasestr(temp_string, search) != NULL);
+                        if (is_equal)
+                        {
+                            free(temp_string);
+                            return is_equal;
+                        }
                         break;
                     }
                     break;
@@ -194,6 +205,11 @@ int check_file(char* file_path, char* search, int case_sense, int sub)
                     default:
                         // if string should be a substring
                         is_equal = (strstr(temp_string, search) != NULL);
+                        if (is_equal)
+                        {
+                            free(temp_string);
+                            return is_equal;
+                        }
                         break;
                     }
                     break;
