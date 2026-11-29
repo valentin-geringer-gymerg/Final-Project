@@ -5,7 +5,7 @@
 #include <string.h>
 
 int check_file(char* file_path, char* search, int case_sense, int sub);
-error_message search_dir_content(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive);
+error_message search_dir_content(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive, int opc);
 
 error_message find_content(char* options[], int opc, char* flags[], int flc, char* path)
 {
@@ -53,12 +53,24 @@ error_message find_content(char* options[], int opc, char* flags[], int flc, cha
     // Get the directory that should be opened
     char* directory = (opc >= 2) ? options[1] : "./";
 
-    result = search_dir_content(directory, options[0], case_sense, sub, absolute_path, path, 1, recursive);
+    if (opc >= 2)
+    {
+        char* first_cat = concat(path, "/");
+        char* new_path = concat(first_cat, options[1]);
+        result = search_dir_content(directory, options[0], case_sense, sub, absolute_path, new_path, 1, recursive, opc);
+        free(first_cat);
+        free(new_path);
+    }
+    else 
+    {
+        result = search_dir_content(directory, options[0], case_sense, sub, absolute_path, path, 1, recursive, opc);
+
+    }
 
     return result;
 }
 
-error_message search_dir_content(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive){
+error_message search_dir_content(char* directory, char* search, int case_sense, int sub, int absolute_path, char* path, int first_it, int recursive, int opc){
 
     error_message result;
 
@@ -95,7 +107,7 @@ error_message search_dir_content(char* directory, char* search, int case_sense, 
                 char* second_cat = concat(path, "/");
                 char* new_path = concat(second_cat, ent->d_name);
                 free(second_cat);
-                search_dir_content(new_dir, search, case_sense, sub, absolute_path, new_path, 0, recursive);
+                search_dir_content(new_dir, search, case_sense, sub, absolute_path, new_path, 0, recursive, opc);
                 free(new_path);
                 free(new_dir);
             }
@@ -109,12 +121,19 @@ error_message search_dir_content(char* directory, char* search, int case_sense, 
                     free(first_cat);
                     printf("%s\n", text_to_print);
                 }
-                else 
+                else if (opc >= 2)
                 {
                     char* first_cat = concat(directory, "/");
                     text_to_print = concat(first_cat , ent->d_name);
                     free(first_cat);
                     printf("%s\n", text_to_print);
+                }
+                else 
+                {
+                    char* first_cat = concat(directory, "/");
+                    text_to_print = concat(first_cat , ent->d_name);
+                    free(first_cat);
+                    printf("%s\n", &text_to_print[2]);
                 }
                 
                 free(text_to_print);
