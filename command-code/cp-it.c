@@ -17,7 +17,7 @@ int get_num_start(char* name, int dot_ind);
 
 long get_file_number(char* name, int dot_ind, int num_start);
 
-error_message cp_it(char* options[], int opc, char* flags[], int flc, char* path)
+error_message cp_it(char* options[], int opc, char* flags[], int flc)
 {
     // Make sure the amount of options provideds is correct
     error_message result;
