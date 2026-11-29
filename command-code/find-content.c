@@ -148,7 +148,7 @@ int check_file(char* file_path, char* search, int case_sense, int sub)
     {
         int is_equal = 0;
 
-        int data_size = 10;
+        int data_size = strlen(search);
 
         char test_string[data_size + 1];
         char string_one[data_size + 1];
@@ -167,16 +167,6 @@ int check_file(char* file_path, char* search, int case_sense, int sub)
 
             char* temp_string = concat(string_one, string_two);
 
-            printf("%s\n", temp_string);
-
-            free(temp_string);
-
-            for (int i = 0; i < (data_size + 1); i++)
-            {
-                string_one[i] = test_string[i];
-            }
-        }
-
             switch (case_sense)
             {
                 case 0:
@@ -184,12 +174,12 @@ int check_file(char* file_path, char* search, int case_sense, int sub)
                     {
                     case 0:
                         // If capitalization should be ignored
-                        is_equal = !(strcasecmp(search, ent->d_name));
+                        is_equal = !(strcasecmp(search, temp_string));
                         break;
                 
                     default:
                         // If capitalization should be ignored and the string should be a substring
-                        is_equal = (strcasestr(ent-> d_name, search) != NULL);
+                        is_equal = (strcasestr(temp_string, search) != NULL);
                         break;
                     }
                     break;
@@ -198,16 +188,24 @@ int check_file(char* file_path, char* search, int case_sense, int sub)
                     {
                     case 0:
                         // If string should match exactly
-                        is_equal = !(strcmp(search, ent->d_name));
+                        is_equal = !(strcmp(search, temp_string));
                         break;
                 
                     default:
                         // if string should be a substring
-                        is_equal = (strstr(ent->d_name, search) != NULL);
+                        is_equal = (strstr(temp_string, search) != NULL);
                         break;
                     }
                     break;
             }
+
+            free(temp_string);
+
+            for (int i = 0; i < (data_size + 1); i++)
+            {
+                string_one[i] = test_string[i];
+            }
+        }
 
         return is_equal;
     }
